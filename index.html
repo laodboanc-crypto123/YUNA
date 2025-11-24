@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>懮雫_Yuna | YUNA_OS_V2.0</title>
+    <!-- 引入字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=M+PLUS+Rounded+1c:wght@400;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- 图标库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --main-pink: #ff1493;
+            --neon-purple: #bd00ff;
+            --dark-bg: #11050a;
+            --window-bg: rgba(20, 10, 20, 0.95);
+            --text-white: #fff0f5;
+        }
+
+        /* 自定义光标 */
+        body {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="%23ff1493"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>') 10 10, auto;
+            background-color: var(--dark-bg);
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(255, 20, 147, 0.2) 0%, transparent 70%),
+                url('https://www.transparenttextures.com/patterns/dark-matter.png');
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            overflow: hidden; /* 禁止浏览器滚动，内容在窗口内滚动 */
+        }
+
+        /* --- 1. 背景滚动 YUNA 字幕 --- */
+        .marquee-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            opacity: 0.1;
+            pointer-events: none;
+            transform: rotate(-5deg) scale(1.2);
+        }
+
+        .marquee-row {
+            white-space: nowrap;
+            font-family: 'Metal Mania', cursive;
+            font-size: 8rem;
+            color: var(--main-pink);
+            display: flex;
+        }
+
+        .marquee-content {
+            animation: scroll 20s linear infinite;
+            padding-right: 50px;
+        }
+        
+        .marquee-row:nth-child(even) .marquee-content {
+            animation-direction: reverse; /* 偶数行反向滚动 */
+        }
+
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* --- 2. 桌面图标 --- */
+        .desktop-icon {
+            transition: all 0.2s;
+        }
+        .desktop-icon:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: scale(1.05);
+            border: 1px dotted var(--main-pink);
+        }
+        .desktop-icon:active {
+            transform: scale(0.95);
+        }
+
+        /* --- 3. 窗口样式 (Windows 风格) --- */
+        .window-frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 900px; /* 宽屏窗口 */
+            max-width: 90vw;
+            height: 600px;
+            max-height: 80vh;
+            background: var(--window-bg);
+            border: 2px solid var(--main-pink);
+            box-shadow: 10px 10px 0px var(--neon-purple), 0 0 20px rgba(255, 20, 147, 0.5);
+            display: none; /* 默认隐藏 */
+            flex-direction: column;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+            z-index: 100;
+        }
+
+        .window-frame.active {
+            display: flex;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* 窗口标题栏 */
+        .title-bar {
+            background: linear-gradient(90deg, var(--main-pink), var(--neon-purple));
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #000;
+            cursor: move; /* 暗示可拖动(虽然这里固定居中) */
+        }
+
+        .title-text {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8rem;
+            color: white;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .window-controls button {
+            width: 20px;
+            height: 20px;
+            border: 2px solid white;
+            background: #000;
+            color: white;
+            font-size: 10px;
+            cursor: pointer;
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+        }
+        .window-controls button:hover { background: var(--main-pink); }
+        .window-controls .close-btn:hover { background: red; }
+
+        /* 窗口内容区 */
+        .window-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            color: var(--text-white);
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            /* 自定义滚动条 */
+            scrollbar-width: thin;
+            scrollbar-color: var(--main-pink) #000;
+        }
+        .window-content::-webkit-scrollbar { width: 8px; }
+        .window-content::-webkit-scrollbar-track { background: #000; }
+        .window-content::-webkit-scrollbar-thumb { background: var(--main-pink); border-radius: 4px; }
+
+        /* --- 4. 任务栏 --- */
+        .taskbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background: rgba(0, 0, 0, 0.8);
+            border-top: 2px solid var(--main-pink);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10px;
+            z-index: 999;
+            backdrop-filter: blur(5px);
+        }
+
+        .start-btn {
+            background: linear-gradient(to right, var(--main-pink), var(--neon-purple));
+            color: white;
+            font-family: 'Press Start 2P', cursive;
+            border: none;
+            padding: 5px 15px;
+            font-size: 0.8rem;
+            box-shadow: 2px 2px 0 #fff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .start-btn:hover { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #fff; }
+        .start-btn i { margin-right: 5px; }
+
+        .clock {
+            font-family: 'Press Start 2P', cursive;
+            color: var(--main-pink);
+            font-size: 0.8rem;
+            background: #000;
+            padding: 5px 10px;
+            border: 1px solid #333;
+        }
+
+        /* --- 特定内容样式 --- */
+        .avatar-glow {
+            box-shadow: 0 0 20px var(--main-pink), 0 0 60px var(--neon-purple);
+            animation: pulse 3s infinite;
+        }
+        @keyframes pulse { 0% { box-shadow: 0 0 20px var(--main-pink); } 50% { box-shadow: 0 0 40px var(--main-pink), 0 0 80px var(--neon-purple); } 100% { box-shadow: 0 0 20px var(--main-pink); } }
+
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; }
+        .gallery-img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 2px solid #333; transition: 0.3s; }
+        .gallery-img:hover { border-color: var(--main-pink); transform: scale(1.05); z-index: 10; }
+
+        .gothic-text { font-family: 'Metal Mania', cursive; letter-spacing: 2px; }
+
+    </style>
+</head>
+<body class="h-screen w-screen selection:bg-pink-500 selection:text-white">
+
+    <!-- 1. 背景动画: YUNA 滚动文字 -->
+    <div class="marquee-bg">
+        <div class="marquee-row"><div class="marquee-content">YUNA YUNA YUNA YUNA YUNA YUNA YUNA YUNA</div><div class="marquee-content">YUNA YUNA YUNA YUNA YUNA YUNA YUNA YUNA</div></div>
+        <div class="marquee-row"><div class="marquee-content">VAMPIRE IDOL VAMPIRE IDOL VAMPIRE IDOL</div><div class="marquee-content">VAMPIRE IDOL VAMPIRE IDOL VAMPIRE IDOL</div></div>
+        <div class="marquee-row"><div class="marquee-content">懮雫 懮雫 懮雫 懮雫 懮雫 懮雫 懮雫 懮雫</div><div class="marquee-content">懮雫 懮雫 懮雫 懮雫 懮雫 懮雫 懮雫 懮雫</div></div>
+        <div class="marquee-row"><div class="marquee-content">CYBER GOTH CYBER GOTH CYBER GOTH</div><div class="marquee-content">CYBER GOTH CYBER GOTH CYBER GOTH</div></div>
+    </div>
+
+    <!-- 2. 桌面图标区域 -->
+    <div id="desktop" class="absolute top-0 left-0 w-full h-full p-8 flex flex-col items-start gap-8 z-10">
+        <!-- 图标: 个人档案 -->
+        <div onclick="openWindow('profile-window')" class="desktop-icon w-24 flex flex-col items-center cursor-pointer p-2 rounded border border-transparent">
+            <div class="w-16 h-16 bg-pink-500 text-black flex items-center justify-center text-3xl mb-2 border-2 border-white shadow-[4px_4px_0_#000]">
+                <i class="fa-solid fa-user-astronaut"></i>
+            </div>
+            <span class="text-pink-300 font-bold bg-black/50 px-2 rounded text-sm font-mono">Profile.exe</span>
+        </div>
+
+        <!-- 图标: 相册 -->
+        <div onclick="openWindow('gallery-window')" class="desktop-icon w-24 flex flex-col items-center cursor-pointer p-2 rounded border border-transparent">
+            <div class="w-16 h-16 bg-purple-600 text-white flex items-center justify-center text-3xl mb-2 border-2 border-white shadow-[4px_4px_0_#000]">
+                <i class="fa-solid fa-images"></i>
+            </div>
+            <span class="text-pink-300 font-bold bg-black/50 px-2 rounded text-sm font-mono">Images.folder</span>
+        </div>
+
+        <!-- 图标: 社交链接 -->
+        <div onclick="openWindow('social-window')" class="desktop-icon w-24 flex flex-col items-center cursor-pointer p-2 rounded border border-transparent">
+            <div class="w-16 h-16 bg-black text-pink-500 flex items-center justify-center text-3xl mb-2 border-2 border-pink-500 shadow-[4px_4px_0_#fff]">
+                <i class="fa-solid fa-globe"></i>
+            </div>
+            <span class="text-pink-300 font-bold bg-black/50 px-2 rounded text-sm font-mono">Connect.net</span>
+        </div>
+
+        <!-- 装饰图标: 回收站 -->
+        <div class="desktop-icon w-24 flex flex-col items-center cursor-pointer p-2 rounded border border-transparent mt-auto opacity-70 hover:opacity-100">
+            <div class="w-12 h-12 flex items-center justify-center text-3xl mb-2 text-gray-400">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <span class="text-gray-400 font-bold bg-black/50 px-2 rounded text-xs font-mono">Trash</span>
+        </div>
+    </div>
+
+    <!-- 3. 弹窗区域 (默认隐藏) -->
+
+    <!-- 窗口 A: 个人档案 -->
+    <div id="profile-window" class="window-frame">
+        <div class="title-bar">
+            <div class="title-text"><i class="fa-solid fa-terminal mr-2"></i> USER: YUNA_PROFILE</div>
+            <div class="window-controls flex gap-1">
+                <button onclick="closeWindow('profile-window')">_</button>
+                <button class="close-btn" onclick="closeWindow('profile-window')">X</button>
+            </div>
+        </div>
+        <div class="window-content flex flex-col md:flex-row gap-8">
+            <div class="w-full md:w-1/3 flex flex-col items-center">
+                <div class="w-48 h-48 rounded-full border-4 border-pink-500 overflow-hidden avatar-glow bg-black mb-4">
+                    <img src="https://api.iconify.design/noto-v1:vampire.svg" class="w-full h-full object-cover">
+                </div>
+                <h1 class="text-4xl text-pink-500 gothic-text mb-2">懮雫</h1>
+                <p class="text-purple-300 tracking-widest text-sm">VIRTUAL IDOL</p>
+                <div class="mt-4 flex gap-2">
+                    <span class="px-2 py-1 bg-pink-900/50 text-pink-200 text-xs border border-pink-500">吸血鬼</span>
+                    <span class="px-2 py-1 bg-purple-900/50 text-purple-200 text-xs border border-purple-500">家里蹲</span>
+                </div>
+            </div>
+            <div class="w-full md:w-2/3 border-l-2 border-dashed border-pink-500/30 pl-8">
+                <h2 class="text-2xl font-bold mb-6 text-white border-b border-pink-500 inline-block pb-2">DATA SHEET</h2>
+                <ul class="space-y-4 font-mono text-sm md:text-base">
+                    <li class="flex"><span class="w-24 text-pink-500 font-bold">NAME:</span> <span>Yuna (懮雫)</span></li>
+                    <li class="flex"><span class="w-24 text-pink-500 font-bold">BDAY:</span> <span>10月31日 (Halloween)</span></li>
+                    <li class="flex"><span class="w-24 text-pink-500 font-bold">HEIGHT:</span> <span>158cm</span></li>
+                    <li class="flex"><span class="w-24 text-pink-500 font-bold">LIKES:</span> <span>复古游戏, 草莓汁, 熬夜</span></li>
+                </ul>
+                <div class="mt-8 p-4 bg-black/40 border border-gray-700 text-gray-300 text-sm leading-relaxed">
+                    <p class="mb-2 text-pink-500 font-bold">> LORE.txt</p>
+                    <p>原本是沉睡了百年的贵族吸血鬼，因为不小心连上了网线而被现代互联网唤醒。</p>
+                    <p class="mt-2">“做虚拟主播比吸血更有趣，人类的 SC (Super Chat) 更加美味...”</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 窗口 B: 画廊 -->
+    <div id="gallery-window" class="window-frame">
+        <div class="title-bar" style="background: linear-gradient(90deg, #bd00ff, #ff1493);">
+            <div class="title-text"><i class="fa-solid fa-folder-open mr-2"></i> C:\USERS\YUNA\IMAGES</div>
+            <div class="window-controls flex gap-1">
+                <button onclick="closeWindow('gallery-window')">_</button>
+                <button class="close-btn" onclick="closeWindow('gallery-window')">X</button>
+            </div>
+        </div>
+        <div class="window-content">
+            <div class="gallery-grid">
+                <div class="gallery-img bg-gray-800 relative group overflow-hidden">
+                    <img src="https://via.placeholder.com/300x300/ff1493/000000?text=Live2D+Model" class="w-full h-full object-cover">
+                    <div class="absolute bottom-0 left-0 w-full bg-black/70 text-white text-xs p-2 translate-y-full group-hover:translate-y-0 transition-transform">Initial Design</div>
+                </div>
+                <div class="gallery-img bg-gray-800"><img src="https://via.placeholder.com/300x300/8a2be2/ffffff?text=Fan+Art+01" class="w-full h-full object-cover"></div>
+                <div class="gallery-img bg-gray-800"><img src="https://via.placeholder.com/300x300/000000/ff1493?text=Outfit+V2" class="w-full h-full object-cover"></div>
+                <div class="gallery-img bg-gray-800"><img src="https://via.placeholder.com/300x300/ffffff/000000?text=Event+Poster" class="w-full h-full object-cover"></div>
+                <div class="gallery-img bg-gray-800"><img src="https://via.placeholder.com/300x300/333333/ff1493?text=Emote+Pack" class="w-full h-full object-cover"></div>
+                <div class="gallery-img bg-gray-800"><img src="https://via.placeholder.com/300x300/550055/ffffff?text=Stream+Overlay" class="w-full h-full object-cover"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 窗口 C: 社交链接 -->
+    <div id="social-window" class="window-frame" style="width: 500px; height: 400px;">
+        <div class="title-bar" style="background: #333;">
+            <div class="title-text"><i class="fa-solid fa-network-wired mr-2"></i> INTERNET_CONNECTION</div>
+            <div class="window-controls flex gap-1">
+                <button onclick="closeWindow('social-window')">_</button>
+                <button class="close-btn" onclick="closeWindow('social-window')">X</button>
+            </div>
+        </div>
+        <div class="window-content flex flex-col justify-center gap-4">
+            <h2 class="text-center text-xl mb-4 gothic-text">JOIN THE COVEN</h2>
+            
+            <a href="#" class="block bg-pink-500 hover:bg-pink-400 text-black font-bold py-3 px-4 border-b-4 border-pink-800 active:border-0 active:translate-y-1 transition-all flex items-center">
+                <i class="fa-brands fa-bilibili text-2xl w-10"></i> 
+                <span>Bilibili 直播间</span>
+                <span class="ml-auto text-xs bg-black/20 px-2 py-1 rounded">LIVE</span>
+            </a>
+
+            <a href="#" class="block bg-blue-500 hover:bg-blue-400 text-white font-bold py-3 px-4 border-b-4 border-blue-800 active:border-0 active:translate-y-1 transition-all flex items-center">
+                <i class="fa-brands fa-twitter text-2xl w-10"></i> 
+                <span>Twitter / X</span>
+            </a>
+
+            <a href="#" class="block bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-4 border-b-4 border-red-900 active:border-0 active:translate-y-1 transition-all flex items-center">
+                <i class="fa-brands fa-youtube text-2xl w-10"></i> 
+                <span>YouTube Channel</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 4. 底部任务栏 -->
+    <div class="taskbar">
+        <button class="start-btn" onclick="openWindow('profile-window')">
+            <i class="fa-brands fa-windows"></i> START
+        </button>
+        
+        <!-- 任务栏中间的装饰 -->
+        <div class="text-pink-500 text-xs tracking-widest hidden md:block">
+            SYSTEM STATUS: ONLINE // VAMPIRE.OS
+        </div>
+
+        <div class="clock" id="clock">00:00 AM</div>
+    </div>
+
+    <script>
+        // 窗口管理逻辑
+        function openWindow(id) {
+            // 先关闭所有窗口（单任务模式，更简洁），或者您可以去掉这行让窗口堆叠
+            document.querySelectorAll('.window-frame').forEach(w => w.classList.remove('active'));
+            
+            const win = document.getElementById(id);
+            win.classList.add('active');
+            
+            // 简单的随机位置偏移，模拟真实打开
+            // const randomX = Math.random() * 20 - 10;
+            // const randomY = Math.random() * 20 - 10;
+            // win.style.transform = `translate(calc(-50% + ${randomX}px), calc(-50% + ${randomY}px)) scale(1)`;
+        }
+
+        function closeWindow(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // 时钟逻辑
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12; 
+            document.getElementById('clock').innerText = `${hours}:${minutes} ${ampm}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // 开局自动打开 Profile 窗口
+        setTimeout(() => {
+            openWindow('profile-window');
+        }, 800);
+    </script>
+</body>
+</html>
